@@ -1,0 +1,759 @@
+:root {
+      --accent-yellow: #FFD700;   /* Amarillo dorado → detalles y hover */
+      --accent-blue:   #4FC3F7;   /* Azul celeste → color principal */
+      --accent-purple: #CE93D8;   /* Morado → ticker de datos */
+      --accent-orange: #FFB74D;   /* Naranja → Júpiter */
+      --accent-green:  #81C784;   /* Verde → respuestas correctas del quiz */
+      --accent-red:    #EF9A9A;   /* Rojo → respuestas incorrectas del quiz */
+      --text-main:     #E8EAF6;   /* Blanco azulado → texto principal */
+      --text-muted:    #90A4AE;   /* Gris azulado → texto secundario/apagado */
+      --bg-deep:       #020818;   /* Azul casi negro → fondo del espacio */
+      --bg-card:       rgba(255,255,255,0.05);   /* Blanco muy transparente → fondo de tarjetas */
+      --bg-card-hover: rgba(255,255,255,0.10);   /* Un poco más visible al hacer hover */
+      --border-glow:   rgba(79, 195, 247, 0.3);  /* Borde azul semitransparente */
+    }
+
+    /* ════════════════════════════════════════════════
+       RESET Y ESTILOS BASE
+       Eliminamos márgenes y paddings por defecto del navegador
+       y configuramos la página principal.
+       ════════════════════════════════════════════════ */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box; /* El padding no agranda los elementos, va "adentro" */
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif; /* Fuente principal para texto */
+      background: var(--bg-deep);        /* Fondo negro espacial */
+      color: var(--text-main);           /* Color de texto por defecto */
+      overflow-x: hidden;                /* Evita scroll horizontal no deseado */
+    }
+
+    /* ════════════════════════════════════════════════
+       CANVAS DE ESTRELLAS (FONDO ANIMADO)
+       Este canvas está fijo detrás de todo el contenido.
+       JavaScript dibuja las estrellas parpadeantes aquí.
+       ════════════════════════════════════════════════ */
+    #stars-canvas {
+      position: fixed;       /* Siempre visible aunque hagas scroll */
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 0;            /* Va detrás de todo */
+      pointer-events: none;  /* No bloquea los clics del usuario */
+    }
+
+    /* Todo el contenido real va encima del canvas de estrellas */
+    .content {
+      position: relative;
+      z-index: 1; /* Encima del canvas (z-index: 0) */
+    }
+
+    /* ════════════════════════════════════════════════
+       BARRA DE NAVEGACIÓN (NAV)
+       La barra fija en la parte superior con el logo y los links.
+       ════════════════════════════════════════════════ */
+    nav {
+      position: fixed;         /* Siempre en la parte superior, aunque hagas scroll */
+      top: 0; left: 0; right: 0;
+      z-index: 100;            /* Encima de todo el contenido */
+      background: rgba(2, 8, 24, 0.85); /* Fondo oscuro semitransparente */
+      backdrop-filter: blur(12px);       /* Efecto de cristal esmerilado */
+      border-bottom: 1px solid var(--border-glow); /* Línea azul debajo */
+      padding: 0 2rem;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between; /* Logo a la izquierda, links a la derecha */
+    }
+
+    /* Logo del sitio */
+    .nav-logo {
+      font-family: 'Orbitron', monospace;
+      font-weight: 900;
+      font-size: 1.2rem;
+      color: var(--accent-blue);
+      letter-spacing: 2px;
+      text-decoration: none; /* Sin subrayado */
+    }
+
+    /* Lista de links de navegación */
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none; /* Sin bolitas de lista */
+    }
+
+    /* Links individuales en la navegación */
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.9rem;
+      transition: color 0.2s; /* Animación suave al cambiar color */
+      letter-spacing: 1px;
+    }
+
+    /* Cuando el mouse pasa sobre un link */
+    .nav-links a:hover { color: var(--accent-yellow); }
+
+    /* ════════════════════════════════════════════════
+       SECCIÓN HERO (PANTALLA DE INICIO)
+       La primera sección que ve el usuario al entrar.
+       Ocupa toda la altura de la pantalla.
+       ════════════════════════════════════════════════ */
+    .hero {
+      min-height: 100vh;    /* 100% de la altura de la ventana */
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6rem 2rem 4rem; /* Espacio extra arriba por la nav fija */
+    }
+
+    /* Pastilla pequeña de texto sobre el título */
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(79,195,247,0.15);
+      border: 1px solid rgba(79,195,247,0.4);
+      border-radius: 100px; /* Totalmente redondeado = forma de pastilla */
+      padding: 0.4rem 1.2rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+      margin-bottom: 1.5rem;
+      letter-spacing: 2px;
+      animation: pulse-badge 2s ease-in-out infinite; /* Animación de pulso */
+    }
+
+    /* Animación de pulso para la pastilla del hero */
+    @keyframes pulse-badge {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(79,195,247,0.3); }   /* Sin sombra */
+      50%       { box-shadow: 0 0 0 8px rgba(79,195,247,0); }   /* Sombra expandida y transparente */
+    }
+
+    /* Título principal con gradiente de colores */
+    .hero h1 {
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(2.5rem, 7vw, 5rem); /* Se ajusta entre 2.5rem y 5rem según el ancho de pantalla */
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 1rem;
+      /* Truco para texto con gradiente de colores: */
+      background: linear-gradient(135deg, #fff 0%, #4FC3F7 40%, #CE93D8 80%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Párrafo descriptivo debajo del título */
+    .hero p {
+      font-size: 1.25rem;
+      color: var(--text-muted);
+      max-width: 600px;
+      line-height: 1.7;
+      margin-bottom: 2.5rem;
+      font-weight: 600;
+    }
+
+    /* Contenedor de los botones del hero */
+    .hero-buttons {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;        /* En pantallas pequeñas se apilan verticalmente */
+      justify-content: center;
+    }
+
+    /* ════════════════════════════════════════════════
+       BOTONES (btn, btn-primary, btn-secondary)
+       Estilos base y variantes de botones usados en toda la página.
+       ════════════════════════════════════════════════ */
+    .btn {
+      padding: 0.85rem 2rem;
+      border-radius: 100px;      /* Forma de pastilla */
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.25s;     /* Animación suave en todas las propiedades */
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      border: 2px solid transparent;
+    }
+
+    /* Botón principal → fondo azul sólido */
+    .btn-primary { background: var(--accent-blue); color: #020818; }
+    .btn-primary:hover {
+      background: #fff;
+      transform: translateY(-2px);                       /* Se eleva al hacer hover */
+      box-shadow: 0 12px 40px rgba(79,195,247,0.4);    /* Sombra azul */
+    }
+
+    /* Botón secundario → solo borde, sin relleno */
+    .btn-secondary { background: transparent; color: var(--text-main); border-color: rgba(255,255,255,0.3); }
+    .btn-secondary:hover {
+      border-color: var(--accent-yellow);
+      color: var(--accent-yellow);
+      transform: translateY(-2px);
+    }
+
+    /* ════════════════════════════════════════════════
+       ESTILOS GENERALES DE SECCIONES
+       Clases reutilizables para el encabezado y contenedor
+       de cada sección de la página.
+       ════════════════════════════════════════════════ */
+    .section {
+      padding: 5rem 2rem;
+      max-width: 1200px; /* Ancho máximo para que no se estire demasiado en pantallas grandes */
+      margin: 0 auto;    /* Centra horizontalmente */
+    }
+
+    /* Contenedor del título de cada sección */
+    .section-header {
+      text-align: center;
+      margin-bottom: 3.5rem;
+    }
+
+    /* Etiqueta pequeña en mayúsculas arriba del título */
+    .section-tag {
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 3px;
+      color: var(--accent-blue);
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+      display: block; /* Para que el margin-bottom funcione */
+    }
+
+    /* Título H2 de cada sección */
+    .section-header h2 {
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+
+    /* Párrafo descriptivo debajo del título de sección */
+    .section-header p {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      max-width: 600px;
+      margin: 0 auto;
+      line-height: 1.7;
+    }
+
+    /* ════════════════════════════════════════════════
+       SECCIÓN DEL SISTEMA SOLAR
+       Contenedor de la animación del sistema solar.
+       ════════════════════════════════════════════════ */
+    #solar-system-section {
+      padding: 5rem 2rem;
+      background: rgba(255,255,255,0.01);             /* Fondo casi invisible para separar visualmente */
+      border-top: 1px solid rgba(255,255,255,0.05);
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .solar-wrapper { max-width: 1200px; margin: 0 auto; }
+
+    /* Contenedor relativo para posicionar el tooltip encima del canvas */
+    .solar-container {
+      position: relative;
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    /* El canvas donde JavaScript dibuja el sistema solar animado */
+    #solar-canvas {
+      width: 100%;
+      border-radius: 20px;
+      display: block;
+      cursor: crosshair; /* Cursor en forma de cruz sobre el canvas */
+    }
+
+    /* ════════════════════════════════════════════════
+       TOOLTIP DEL SISTEMA SOLAR
+       La cajita de información que aparece al pasar
+       el mouse sobre un planeta.
+       ════════════════════════════════════════════════ */
+    .planet-tooltip {
+      position: absolute;  /* Se posiciona relativo al .solar-container */
+      background: rgba(5, 15, 40, 0.97);
+      border: 1px solid var(--border-glow);
+      border-radius: 16px;
+      padding: 1.25rem 1.5rem;
+      width: 260px;
+      pointer-events: none; /* No interfiere con los eventos del mouse */
+      opacity: 0;           /* Invisible por defecto */
+      transition: opacity 0.2s;
+      z-index: 50;
+      backdrop-filter: blur(12px);
+    }
+
+    /* Clase que JavaScript agrega para mostrar el tooltip */
+    .planet-tooltip.visible { opacity: 1; }
+
+    /* Fila superior del tooltip: punto de color + emoji + nombre */
+    .tooltip-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    /* Punto circular del color del planeta */
+    .tooltip-dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; }
+
+    .tooltip-name  { font-family: 'Orbitron', monospace; font-size: 1rem; font-weight: 700; color: #fff; }
+    .tooltip-emoji { font-size: 1.4rem; }
+    .tooltip-desc  { font-size: 0.88rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 0.75rem; }
+    .tooltip-facts { display: flex; flex-direction: column; gap: 0.35rem; }
+    .tooltip-fact  { font-size: 0.8rem; color: var(--text-main); display: flex; align-items: center; gap: 0.4rem; }
+
+    /* ════════════════════════════════════════════════
+       TARJETAS DE PLANETAS
+       La cuadrícula con una tarjeta por cada planeta.
+       ════════════════════════════════════════════════ */
+    .planet-cards-grid {
+      display: grid;
+      /* auto-fill: crea tantas columnas como quepan.
+         minmax(200px, 1fr): cada columna mide mínimo 200px y máximo 1 fracción del espacio */
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .planet-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 20px;
+      padding: 1.5rem;
+      cursor: pointer;
+      transition: all 0.25s;
+      text-align: center;
+      position: relative; /* Para posicionar el ::before */
+      overflow: hidden;   /* Que el ::before no salga de la tarjeta */
+    }
+
+    /* Línea de color en la parte superior de la tarjeta al hacer hover.
+       ::before es un elemento decorativo creado solo con CSS */
+    .planet-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--card-color, var(--accent-blue)); /* Color definido por JavaScript */
+      opacity: 0;
+      transition: opacity 0.25s;
+    }
+
+    /* Al pasar el mouse sobre la tarjeta */
+    .planet-card:hover {
+      background: var(--bg-card-hover);
+      border-color: rgba(255,255,255,0.2);
+      transform: translateY(-4px);                   /* Se eleva un poco */
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+
+    /* La línea de color aparece al hacer hover */
+    .planet-card:hover::before { opacity: 1; }
+
+    /* Emoji grande del planeta */
+    .planet-card-emoji {
+      font-size: 3rem;
+      display: block;
+      margin-bottom: 0.75rem;
+      filter: drop-shadow(0 0 12px rgba(255,255,255,0.3)); /* Brillo alrededor del emoji */
+    }
+
+    .planet-card h3 { font-family: 'Orbitron', monospace; font-size: 0.95rem; font-weight: 700; margin-bottom: 0.5rem; color: #fff; }
+    .planet-card p  { font-size: 0.82rem; color: var(--text-muted); line-height: 1.5; }
+
+    /* ════════════════════════════════════════════════
+       TARJETAS DE DATOS CURIOSOS
+       La sección con estadísticas y datos del universo.
+       ════════════════════════════════════════════════ */
+    .facts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .fact-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 20px;
+      padding: 2rem;
+      transition: all 0.25s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .fact-card:hover {
+      background: var(--bg-card-hover);
+      border-color: rgba(255,255,255,0.15);
+      transform: translateY(-3px);
+    }
+
+    /* Número grande y llamativo (ej: "8", "4,600M") */
+    .fact-number {
+      font-family: 'Orbitron', monospace;
+      font-size: 2.5rem;
+      font-weight: 900;
+      color: var(--accent-blue);
+      line-height: 1;
+      margin-bottom: 0.5rem;
+    }
+
+    .fact-label { font-size: 0.85rem; font-weight: 700; letter-spacing: 2px; color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.75rem; }
+    .fact-desc  { font-size: 0.95rem; color: var(--text-main); line-height: 1.6; }
+
+    /* Emoji decorativo en la esquina superior derecha */
+    .fact-icon {
+      font-size: 2.5rem;
+      position: absolute;
+      top: 1.5rem; right: 1.5rem;
+      opacity: 0.3; /* Semi-transparente para que sea decorativo */
+    }
+
+    /* ════════════════════════════════════════════════
+       SECCIÓN DEL QUIZ
+       La tarjeta principal con las preguntas.
+       ════════════════════════════════════════════════ */
+    #quiz-section { padding: 5rem 2rem; }
+
+    .quiz-wrapper { max-width: 700px; margin: 0 auto; }
+
+    .quiz-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 24px;
+      padding: 2.5rem;
+      text-align: center;
+    }
+
+    /* Barra de progreso del quiz */
+    .quiz-progress-bar {
+      width: 100%;
+      height: 6px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 100px;
+      margin-bottom: 2rem;
+      overflow: hidden;
+    }
+
+    /* La parte rellena de la barra que crece con cada pregunta */
+    .quiz-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
+      border-radius: 100px;
+      transition: width 0.4s ease; /* Animación suave al avanzar */
+    }
+
+    .quiz-counter  { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem; font-weight: 700; letter-spacing: 1px; }
+    .quiz-question { font-size: 1.3rem; font-weight: 800; line-height: 1.5; margin-bottom: 2rem; color: #fff; }
+
+    /* Cuadrícula de opciones del quiz (2 columnas) */
+    .quiz-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Cada botón de opción de respuesta */
+    .quiz-option {
+      background: rgba(255,255,255,0.06);
+      border: 2px solid rgba(255,255,255,0.1);
+      border-radius: 14px;
+      padding: 1rem;
+      cursor: pointer;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+      transition: all 0.2s;
+      text-align: center;
+    }
+
+    /* Hover solo cuando el botón no está deshabilitado */
+    .quiz-option:hover:not(:disabled) {
+      background: rgba(79,195,247,0.15);
+      border-color: var(--accent-blue);
+      color: #fff;
+    }
+
+    /* Clases que JavaScript agrega según la respuesta */
+    .quiz-option.correct { background: rgba(129,199,132,0.2); border-color: var(--accent-green); color: var(--accent-green); }
+    .quiz-option.wrong   { background: rgba(239,154,154,0.2); border-color: var(--accent-red);   color: var(--accent-red);   }
+
+    /* Mensaje de retroalimentación (correcto/incorrecto) */
+    .quiz-feedback {
+      min-height: 60px;
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 1rem;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      opacity: 0;           /* Invisible por defecto */
+      transition: opacity 0.3s;
+    }
+
+    /* JavaScript agrega estas clases para mostrar el feedback */
+    .quiz-feedback.show    { opacity: 1; }
+    .quiz-feedback.success { background: rgba(129,199,132,0.15); color: var(--accent-green); }
+    .quiz-feedback.error   { background: rgba(239,154,154,0.15); color: var(--accent-red); }
+
+    /* Botón "Siguiente" → oculto hasta que el usuario responda */
+    .quiz-next-btn      { display: none; margin: 0 auto; }
+    .quiz-next-btn.show { display: inline-flex; }
+
+    /* Panel de puntuación final → oculto hasta terminar el quiz */
+    .quiz-score      { display: none; }
+    .quiz-score.show { display: block; }
+
+    /* Círculo grande con la puntuación */
+    .score-circle {
+      width: 140px; height: 140px;
+      border-radius: 50%;
+      border: 6px solid var(--accent-blue);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      margin: 0 auto 1.5rem;
+      font-family: 'Orbitron', monospace;
+    }
+
+    .score-number { font-size: 2.5rem; font-weight: 900; color: var(--accent-blue); line-height: 1; }
+    .score-label  { font-size: 0.75rem; color: var(--text-muted); letter-spacing: 1px; }
+
+    /* ════════════════════════════════════════════════
+       MODAL DE PLANETA
+       La ventana emergente con información completa
+       del planeta seleccionado.
+       ════════════════════════════════════════════════ */
+
+    /* Capa oscura que cubre toda la pantalla */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(2,8,24,0.92);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      opacity: 0;            /* Invisible por defecto */
+      pointer-events: none;  /* No recibe clics cuando está oculto */
+      transition: opacity 0.25s;
+      backdrop-filter: blur(8px);
+    }
+
+    /* JavaScript agrega .active para mostrarlo */
+    .modal-overlay.active { opacity: 1; pointer-events: all; }
+
+    /* La caja blanca del modal */
+    .modal {
+      background: #0B1530;
+      border: 1px solid rgba(79,195,247,0.3);
+      border-radius: 24px;
+      padding: 2.5rem;
+      max-width: 560px;
+      width: 100%;
+      position: relative;
+      max-height: 90vh;
+      overflow-y: auto;    /* Scroll interno si el contenido es muy largo */
+      transform: translateY(20px);   /* Empieza un poco abajo */
+      transition: transform 0.25s;
+    }
+
+    /* Al activarse, sube a su posición normal */
+    .modal-overlay.active .modal { transform: translateY(0); }
+
+    /* Botón X para cerrar el modal */
+    .modal-close {
+      position: absolute;
+      top: 1.25rem; right: 1.25rem;
+      background: rgba(255,255,255,0.08);
+      border: none;
+      color: var(--text-muted);
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1.1rem;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s;
+    }
+    .modal-close:hover { background: rgba(255,255,255,0.15); color: #fff; }
+
+    .modal-emoji    { font-size: 4rem; display: block; text-align: center; margin-bottom: 1rem; filter: drop-shadow(0 0 20px rgba(255,255,255,0.3)); }
+    .modal-title    { font-family: 'Orbitron', monospace; font-size: 1.8rem; font-weight: 900; text-align: center; margin-bottom: 0.5rem; color: #fff; }
+    .modal-subtitle { text-align: center; color: var(--text-muted); font-size: 0.9rem; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 1.5rem; }
+
+    /* Línea divisoria decorativa */
+    .modal-divider { width: 60px; height: 3px; background: var(--accent-blue); border-radius: 100px; margin: 0 auto 1.5rem; }
+
+    .modal-desc  { font-size: 1rem; color: var(--text-main); line-height: 1.7; margin-bottom: 1.5rem; }
+
+    /* Cuadrícula de estadísticas del planeta */
+    .modal-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+
+    .modal-stat {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+
+    .modal-stat-icon  { font-size: 1.2rem; }
+    .modal-stat-info  { flex: 1; }
+    .modal-stat-label { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; }
+    .modal-stat-val   { font-size: 0.95rem; font-weight: 800; color: #fff; }
+
+    /* ════════════════════════════════════════════════
+       TICKER DE DATOS (LA BANDA DESLIZANTE)
+       La franja con datos curiosos que se mueve
+       de derecha a izquierda continuamente.
+       ════════════════════════════════════════════════ */
+    .ticker-bar {
+      background: rgba(206,147,216,0.12);
+      border-top: 1px solid rgba(206,147,216,0.2);
+      border-bottom: 1px solid rgba(206,147,216,0.2);
+      padding: 0.85rem 0;
+      overflow: hidden; /* Oculta el texto que sale por los bordes */
+      position: relative;
+    }
+
+    /* Contenedor interior que se mueve con animación CSS */
+    .ticker-inner {
+      display: flex;
+      gap: 4rem;
+      animation: ticker-scroll 35s linear infinite; /* 35 segundos por vuelta */
+      white-space: nowrap; /* Evita que el texto se parta en varias líneas */
+    }
+
+    /* La animación desplaza todo el contenedor de 0% a -50%
+       (el contenido está duplicado, por eso -50% = una vuelta completa) */
+    @keyframes ticker-scroll {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    /* Cada elemento individual del ticker */
+    .ticker-item {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--accent-purple);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* ════════════════════════════════════════════════
+       GALERÍA DE IMÁGENES
+       Grid de tarjetas donde van las imágenes del espacio.
+       ════════════════════════════════════════════════ */
+    .galaxy-images {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+
+    .galaxy-img-card {
+      border-radius: 16px;
+      overflow: hidden;
+      aspect-ratio: 4/3; /* Mantiene proporción 4:3 */
+      position: relative;
+    }
+
+    /* La imagen dentro de la tarjeta */
+    .galaxy-img-card img {
+      width: 100%; height: 100%;
+      object-fit: cover;      /* La imagen cubre todo el espacio sin deformarse */
+      transition: transform 0.3s;
+    }
+
+    /* Zoom suave al hacer hover sobre la imagen */
+    .galaxy-img-card:hover img { transform: scale(1.05); }
+
+    /* Etiqueta con el nombre sobre la imagen (en la parte inferior) */
+    .galaxy-img-card .img-label {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      background: linear-gradient(transparent, rgba(2,8,24,0.9)); /* Degradado de transparente a oscuro */
+      padding: 1rem 1rem 0.75rem;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    /* Placeholder visual mientras no hay imagen real */
+    .img-placeholder {
+      background: rgba(255,255,255,0.04);
+      border: 2px dashed rgba(79,195,247,0.3); /* Borde punteado azul */
+      border-radius: 16px;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 0.5rem;
+      color: var(--accent-blue);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 1.5rem;
+      text-align: center;
+    }
+    .img-placeholder span { font-size: 2rem; }
+
+    /* ════════════════════════════════════════════════
+       FOOTER (PIE DE PÁGINA)
+       ════════════════════════════════════════════════ */
+    footer {
+      padding: 3rem 2rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      border-top: 1px solid rgba(255,255,255,0.05);
+    }
+
+    footer .footer-logo {
+      font-family: 'Orbitron', monospace;
+      font-size: 1.2rem; font-weight: 900;
+      color: var(--accent-blue);
+      display: block;
+      margin-bottom: 0.75rem;
+    }
+
+    /* ════════════════════════════════════════════════
+       DISEÑO RESPONSIVE
+       Cambios cuando la pantalla es pequeña (celular).
+       ════════════════════════════════════════════════ */
+    @media (max-width: 640px) {
+      .nav-links { display: none; }             /* Oculta los links del nav en celular */
+      .quiz-options { grid-template-columns: 1fr; } /* Las opciones del quiz van en 1 columna */
+      .modal-stats  { grid-template-columns: 1fr; } /* Las estadísticas del modal van en 1 columna */
+    }
+
+    /* ════════════════════════════════════════════════
+       ANIMACIÓN DE APARICIÓN AL HACER SCROLL
+       Los elementos con clase .reveal empiezan invisibles
+       y aparecen cuando el usuario llega a ellos.
+       JavaScript detecta cuándo están en pantalla
+       y agrega la clase .visible.
+       ════════════════════════════════════════════════ */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px); /* Empieza desplazado hacia abajo */
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0); /* Vuelve a su posición original */
+    }

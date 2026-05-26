@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exploradores del Espacio 🚀</title>
+  
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="nav-logo">SISTEMA SOLAR</div>
+    <div class="nav-links">
+      <a href="#solar-section">Exploración</a>
+      <a href="#cards-section">Planetas</a>
+      <a href="#quiz-section">Trivia</a>
+    </div>
+  </nav>
+
+  <section id="solar-section" class="hero-section">
+    <div class="section-header">
+      <h1>Simulador Interactivo</h1>
+      <p>Pasa el cursor sobre los astros para inspeccionar sus propiedades o haz clic para abrir detalles avanzados.</p>
+    </div>
+    <div class="canvas-container">
+      <canvas id="solar-canvas"></canvas>
+      
+      <div id="solar-tooltip" class="custom-tooltip">
+        <div class="tooltip-header">
+          <span id="tooltip-emoji"></span>
+          <h4 id="tooltip-name"></h4>
+        </div>
+        <p id="tooltip-desc"></p>
+        <div id="tooltip-facts" class="tooltip-tags"></div>
+        <div class="tooltip-footer">
+          <div id="tooltip-dot" class="status-dot"></div>
+          <span>Clic para expandir</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="cards-section" class="content-section">
+    <div class="section-header">
+      <h2>Guía de Cuerpos Celestes</h2>
+      <p>Modelos de datos generados dinámicamente desde el cliente.</p>
+    </div>
+    <div id="planet-cards-grid" class="cards-grid"></div>
+  </section>
+
+  <section class="content-section metrics-section">
+    <div id="facts-grid" class="metrics-grid"></div>
+  </section>
+
+  <section id="quiz-section" class="content-section">
+    <div class="quiz-container reveal">
+      <div class="quiz-header">
+        <h3>Evaluación de Conocimientos</h3>
+        <span id="quiz-counter">Pregunta 1 de 3</span>
+      </div>
+      
+      <div class="progress-bar-container">
+        <div id="quiz-progress" class="progress-fill"></div>
+      </div>
+
+      <div id="quiz-main">
+        <p id="quiz-question" class="quiz-question-text"></p>
+        <div id="quiz-options" class="options-vertical-group"></div>
+        <div id="quiz-feedback" class="quiz-feedback"></div>
+        <button id="quiz-next" class="btn-primary">Siguiente Pregunta ➡️</button>
+      </div>
+
+      <div id="quiz-score" class="score-screen">
+        <span class="score-icon">🏆</span>
+        <h4 id="score-title"></h4>
+        <p id="score-desc"></p>
+        <div class="score-badge"><span id="score-number">0</span> / 3</div>
+        <button onclick="startQuiz()" class="btn-secondary">Reiniciar Misión 🔄</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="planet-modal" class="modal-overlay">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeModal()">×</button>
+      <div class="modal-body">
+        <div class="modal-left-header">
+          <span id="modal-emoji" class="huge-emoji"></span>
+          <h2 id="modal-title"></h2>
+          <span id="modal-subtitle" class="badge"></span>
+        </div>
+        <div class="modal-right-content">
+          <h3>Descripción General</h3>
+          <p id="modal-desc"></p>
+          <h3>Métricas Clave</h3>
+          <div id="modal-stats" class="stats-grid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="main-footer">
+    <p>&copy; 2026 Exploración Espacial S.A. Desarrollo de Sistemas Basados en el Conocimiento.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
